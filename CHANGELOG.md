@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Drivers exit with code 2 when a `--kernels` name matches no op, instead of silently skipping it (#17)
+
 ## [0.1.0] - 2026-12-23
 
 First tagged release.
