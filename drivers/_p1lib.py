@@ -21,6 +21,7 @@ import difflib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -269,6 +270,7 @@ class DaemonManager:
         self.socket_path = os.path.join(self.home, ".gpuemu", "gpuemu.sock")
         self.log_path = os.path.join(self.home, "daemon.log")
         self.proc = None
+        self._log = None
 
     def __enter__(self) -> "DaemonManager":
         if not self.binary:
@@ -278,10 +280,19 @@ class DaemonManager:
             )
         os.makedirs(os.path.join(self.home, ".gpuemu"), exist_ok=True)
         env = dict(os.environ, HOME=self.home)
-        log = open(self.log_path, "w")
-        self.proc = subprocess.Popen([self.binary], cwd=self.corpus_dir, env=env,
-                                     stdout=log, stderr=subprocess.STDOUT)
-        self._wait_ready()
+        self._log = open(self.log_path, "w")
+        try:
+            self.proc = subprocess.Popen(
+                [self.binary],
+                cwd=self.corpus_dir,
+                env=env,
+                stdout=self._log,
+                stderr=subprocess.STDOUT,
+            )
+            self._wait_ready()
+        except BaseException as exc:
+            self.__exit__(type(exc), exc, exc.__traceback__)
+            raise
         return self
 
     def client(self):
@@ -294,6 +305,8 @@ class DaemonManager:
         last = None
         while time.time() < deadline:
             if self.proc.poll() is not None:
+                if self._log is not None:
+                    self._log.flush()
                 tail = Path(self.log_path).read_text()[-800:]
                 raise RuntimeError(f"daemon exited early (rc={self.proc.returncode}):\n{tail}")
             try:
@@ -305,10 +318,25 @@ class DaemonManager:
                 time.sleep(0.3)
         raise RuntimeError(f"daemon not ready after {timeout}s: {last}")
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, exc_type=None, exc_val=None, exc_tb=None) -> None:
+        exited_early = self.proc is not None and self.proc.poll() is not None
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
             try:
                 self.proc.wait(timeout=5)
             except Exception:
                 self.proc.kill()
+                try:
+                    self.proc.wait(timeout=5)
+                except Exception:
+                    pass
+        if self._log is not None:
+            try:
+                self._log.close()
+            finally:
+                self._log = None
+        keep_env = os.environ.get("GPUEMU_KEEP_HOME") == "1"
+        if exc_type is not None or exited_early:
+            print(f"keeping daemon home for inspection: {self.home}", file=sys.stderr)
+        elif not keep_env:
+            shutil.rmtree(self.home, ignore_errors=True)

@@ -46,6 +46,7 @@ argparse). A kernel that fails validation is a result, not an error.
 | `GPUEMU_PTX_RUN` | `drivers/_ptx.py` | Path to gpuemu's `ptx_run` example binary. Default: `../gpuemu/target/{release,debug}/examples/ptx_run`. |
 | `TRITON_CACHE_DIR` | `drivers/_capture.py`, `drivers/p4_artifacts.py` | Triton's cache directory (default `~/.triton/cache`). |
 | `GPUEMU_CORPUS_SOURCE` | `scripts/vendor_corpus.py` | Maintainers only: research checkout to vendor the corpus from. |
+| `GPUEMU_KEEP_HOME` | `drivers/_p1lib.py` | Set to `1` to keep the daemon's temporary `HOME` directory after a clean exit. |
 | `HOME` | `drivers/_p1lib.py` | Replaced by a temporary directory for the daemon the driver starts, so runs are isolated. |
 
 `TRITON_DEFAULT_FP_FUSION=1` appears in the receipt commands; Triton reads it, not this code.

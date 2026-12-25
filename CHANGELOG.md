@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `DaemonManager` closes the daemon log and removes its temporary HOME after a clean run (`GPUEMU_KEEP_HOME=1` keeps it) (#18)
 - `relu_triton` propagates NaN like its reference (it returned 0). Elementwise controls are checked on NaN and Inf inputs (#24; [#41](https://github.com/skelf-labs/gpuemu-corpus/pull/41), thanks @k48561276-a11y).
 
 ## [0.2.0] - 2026-12-24
