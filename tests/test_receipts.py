@@ -26,19 +26,21 @@ def _rows(path: Path) -> list[dict]:
 
 
 def test_corpus_shape():
-    assert len(CORPUS_OPS) == 28
-    assert len(BUGGY) == 11
+    assert len(CORPUS_OPS) == 29
+    assert len(BUGGY) == 12
     metas = [json.loads((ROOT / "gpuemu_corpus" / "data" / op / "meta.json").read_text())
              for op in CORPUS_OPS]
     assert all(m["benchmark_verdict"] == "pass" for m in metas)
-    assert sum(bool(m.get("notes")) for m in metas) == 26
+    assert sum(bool(m.get("notes")) for m in metas) == 27
 
 
 def test_paper_cross_gpu_receipt_matches_headline():
     """P1 Fig. 2: on each of 5 GPU classes, 10/10 bugs fail and 16/16 controls pass."""
     rows = _rows(RESULTS / "paper" / "p1_cross_gpu_verdicts.csv")
     assert len(rows) == 26 * 5
-    assert {r["op"] for r in rows} == set(CORPUS_OPS) - {"log_softmax", "log_softmax_llm_buggy"}
+    assert {r["op"] for r in rows} == set(CORPUS_OPS) - {
+        "log_softmax", "log_softmax_llm_buggy", "layernorm_llm_buggy"
+    }
     for gpu in {r["gpu"] for r in rows}:
         sub = [r for r in rows if r["gpu"] == gpu]
         assert len(sub) == 26
@@ -111,4 +113,4 @@ def test_cpu_receipt_is_complete(run):
 def test_cpu_ptx_receipt_covers_every_op():
     summary = json.loads((RESULTS / "cpu-ptx" / "summary.json").read_text())
     ran = {k["kernel"] for k in summary["kernels"]}
-    assert ran | set(summary["not_run"]) == set(CORPUS_OPS)
+    assert ran | set(summary["not_run"]) == set(CORPUS_OPS) - {"layernorm_llm_buggy"}

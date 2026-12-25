@@ -8,7 +8,7 @@
 Test any GPU-kernel correctness check against 11 seeded LLM-style kernel bugs and 17
 correct controls, and regenerate the tables behind the four gpuemu papers.
 
-It holds a 28-op kernel corpus, the experiment drivers that exercise it, the analysis
+It holds a 29-op kernel corpus, the experiment drivers that exercise it, the analysis
 scripts, and the receipts for the published numbers. It is the companion dataset to
 [gpuemu](https://github.com/skelf-labs/gpuemu), a public release from
 [Skelf Labs](https://github.com/skelf-labs).
@@ -33,7 +33,7 @@ both on every push and fails if a verdict or count changes. Every number here ha
 
 ## What the corpus is
 
-The corpus holds 28 ops: 17 correct controls and 11 buggy variants that
+The corpus holds 29 ops: 17 correct controls and 12 buggy variants that
 reproduce mistakes typical of LLM-written kernels (a dropped constant, `acc=`
 instead of `acc+=`, a missing scale or rescale). Every buggy variant is
 recorded with `benchmark_verdict: "pass"`: the one-shape check that kernel

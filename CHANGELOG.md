@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `layernorm_llm_buggy`: a CPU-runnable seeded bug (eps outside the square root) that only small or near-constant rows expose (#22)
 - NumPy `log_softmax` control and `log_softmax_llm_buggy`, where taking the log after softmax can yield `-inf` (#25; [#42](https://github.com/skelf-labs/gpuemu-corpus/pull/42), thanks @k48561276-a11y).
 
 ### Fixed

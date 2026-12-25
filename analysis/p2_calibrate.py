@@ -43,6 +43,7 @@ def _buggy_to_correct(corpus: Path) -> dict[str, str]:
         control = {
             "softmax_llm_buggy": "softmax_triton",
             "log_softmax_llm_buggy": "log_softmax",
+            "layernorm_llm_buggy": "layernorm",
         }.get(name, name.removesuffix("_buggy"))
         if control not in names or control.endswith("_buggy"):
             raise ValueError(f"Buggy kernel {name!r} has no control {control!r} in {corpus}")
