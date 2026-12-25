@@ -98,7 +98,7 @@ def main() -> int:
     corpus = next((p for p in (root / "gpuemu_corpus" / "data", root / "corpus") if p.is_dir()),
                   root / "gpuemu_corpus" / "data")
     ap.add_argument("--corpus", default=str(corpus))
-    ap.add_argument("--ci", action="store_true", help="show 95% confidence intervals")
+    ap.add_argument("--ci", action="store_true", help="show 95%% confidence intervals")
     args = ap.parse_args()
 
     rows = _load_runs(Path(args.data_dir))
