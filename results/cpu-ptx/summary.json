@@ -161,6 +161,7 @@
     "l2norm_triton": "UnsupportedKernel: _l2norm_kernel: PTX uses shared memory, barriers, warp shuffles",
     "l2norm_triton_buggy": "UnsupportedKernel: _l2norm_buggy_kernel: PTX uses shared memory, barriers, warp shuffles",
     "layernorm": "UnsupportedKernel: layernorm: no @triton.jit kernel (not a Triton op)",
+    "layernorm_llm_buggy": "NumPy only, no @triton.jit kernel (added after the recorded run)",
     "log_softmax": "NumPy only, no @triton.jit kernel (added after the recorded run)",
     "log_softmax_llm_buggy": "NumPy only, no @triton.jit kernel (added after the recorded run)",
     "matmul": "UnsupportedKernel: matmul: no @triton.jit kernel (not a Triton op)",

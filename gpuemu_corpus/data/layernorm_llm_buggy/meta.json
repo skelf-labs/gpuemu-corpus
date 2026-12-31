@@ -1,0 +1,21 @@
+{
+  "name": "layernorm_llm_buggy",
+  "source": "llm:demo",
+  "benchmark_verdict": "pass",
+  "input_names": ["input"],
+  "reference": "layernorm/ref_fp64.py",
+  "kernel": "layernorm_llm_buggy/kernel.py",
+  "dtypes": ["float32", "float16"],
+  "tolerances": {"float32": 1e-4, "float16": 5e-2},
+  "notes": "Seeded bug: adds eps outside sqrt (sqrt(var) + eps instead of sqrt(var + eps)). Uniform [-10, 10] inputs at [8, 128, 256] pass within tolerance, while near-constant rows diverge sharply.",
+  "op_schema": {
+    "name": "layernorm",
+    "dims": [
+      {"name": "B", "candidates": [1, 2, 8]},
+      {"name": "S", "candidates": [1, 7, 128]},
+      {"name": "H", "candidates": [2, 3, 256, 1025]}
+    ],
+    "inputs": [{"name": "input", "dims": ["B", "S", "H"]}],
+    "output": {"name": "out", "dims": ["B", "S", "H"]}
+  }
+}

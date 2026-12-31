@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_list_ops_and_meta_integrity():
     ops = list_ops()
-    assert len(ops) == 28
-    assert len(set(ops)) == 28
+    assert len(ops) == 29
+    assert len(set(ops)) == 29
 
     cdir = corpus_dir()
     for name in ops:

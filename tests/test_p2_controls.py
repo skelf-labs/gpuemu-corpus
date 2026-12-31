@@ -18,8 +18,9 @@ def test_every_bundled_buggy_op_has_a_real_control():
     mapping = p2._buggy_to_correct(gpuemu_corpus.corpus_dir())
     names = set(gpuemu_corpus.list_ops())
     assert set(mapping) == {name for name in names if "buggy" in name}
-    assert len(mapping) == 11
+    assert len(mapping) == 12
     assert all(control in names and "buggy" not in control for control in mapping.values())
+    assert mapping["layernorm_llm_buggy"] == "layernorm"
     assert mapping["log_softmax_llm_buggy"] == "log_softmax"
     assert mapping["softmax_llm_buggy"] == "softmax_triton"
 

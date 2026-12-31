@@ -1,4 +1,4 @@
-"""gpuemu-corpus — 28-op kernel corpus.
+"""gpuemu-corpus — 29-op kernel corpus.
 
 The log-softmax pair extends the original P1–P4 set of 16 controls and 10
 LLM-style buggy variants across Triton kernels and numpy baselines (softmax,

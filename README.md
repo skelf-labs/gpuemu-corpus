@@ -5,10 +5,10 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 [![docs](https://github.com/skelf-labs/gpuemu-corpus/actions/workflows/docs.yml/badge.svg)](https://skelf-labs.github.io/gpuemu-corpus/)
 
-Test any GPU-kernel correctness check against 11 seeded LLM-style kernel bugs and 17
+Test any GPU-kernel correctness check against 12 seeded LLM-style kernel bugs and 17
 correct controls, and regenerate the tables behind the four gpuemu papers.
 
-It holds a 28-op kernel corpus, the experiment drivers that exercise it, the analysis
+It holds a 29-op kernel corpus, the experiment drivers that exercise it, the analysis
 scripts, and the receipts for the published numbers. It is the companion dataset to
 [gpuemu](https://github.com/skelf-labs/gpuemu), a public release from
 [Skelf Labs](https://github.com/skelf-labs).
@@ -33,7 +33,7 @@ both on every push and fails if a verdict or count changes. Every number here ha
 
 ## What the corpus is
 
-The corpus holds 28 ops: 17 correct controls and 11 buggy variants that
+The corpus holds 29 ops: 17 correct controls and 12 buggy variants that
 reproduce mistakes typical of LLM-written kernels (a dropped constant, `acc=`
 instead of `acc+=`, a missing scale or rescale). Every buggy variant is
 recorded with `benchmark_verdict: "pass"`: the one-shape check that kernel
@@ -193,7 +193,7 @@ exists yet.
   P1. The P1 preprint cites `run-20260611-095210-889b18` for the single-GPU run;
   `a70b33` cannot be checked from public files.
 - **Nothing is held out** (see above).
-- **Two ops have no `notes`**, and the 6 numpy ops have no `requires_gpu` field.
+- **Two ops have no `notes`**, and the 7 numpy ops have no `requires_gpu` field.
 
 ## Corpus details
 
@@ -204,7 +204,8 @@ The 17 correct controls are 13 Triton kernels (`softmax_triton`,
 `flash_attention_triton`) plus 4 numpy baselines (`softmax`, `log_softmax`, `layernorm`,
 `matmul`).
 
-The 11 buggy variants seed documented LLM-transcription patterns:
+The 12 buggy variants seed documented LLM-transcription patterns:
+`layernorm_llm_buggy` (`eps` added outside `sqrt`),
 `log_softmax_llm_buggy` (underflow before taking the log),
 `softmax_llm_buggy`, `softmax_triton_buggy`, `gelu_triton_buggy`
 (drops the leading `0.5` factor), `silu_triton_buggy`,

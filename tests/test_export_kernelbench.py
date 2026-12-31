@@ -20,7 +20,15 @@ from gpuemu_corpus.export import export_kernelbench, main
 
 # The corpus kernels that are numpy stand-ins and run on a CPU; every other
 # kernel is Triton and needs a CUDA GPU.
-CPU_KERNELS = {"softmax", "layernorm", "matmul", "softmax_llm_buggy", "log_softmax", "log_softmax_llm_buggy"}
+CPU_KERNELS = {
+    "softmax",
+    "layernorm",
+    "layernorm_llm_buggy",
+    "matmul",
+    "softmax_llm_buggy",
+    "log_softmax",
+    "log_softmax_llm_buggy",
+}
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +46,7 @@ def test_every_op_is_exported_with_a_manifest_entry(export):
     out, manifest = export
     probs = manifest["problems"]
     assert [p["op"] for p in probs] == sorted(list_ops())
-    assert sum(p["label"] == "buggy" for p in probs) == 11
+    assert sum(p["label"] == "buggy" for p in probs) == 12
     assert sum(p["label"] == "control" for p in probs) == 17
     assert json.loads((out / "manifest.json").read_text()) == manifest
     for p in probs:
