@@ -5,4 +5,4 @@
 #   uv pip compile documentation/requirements.txt -o documentation/requirements-lock.txt --python-version 3.12 --generate-hashes
 mkdocs>=1.5
 mkdocs-material>=9.8.2
-mkdocstrings[python]>=0.24
+mkdocstrings[python]>=1.0.6
