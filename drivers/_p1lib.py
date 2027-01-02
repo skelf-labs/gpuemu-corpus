@@ -32,6 +32,7 @@ import numpy as np
 
 _NP = {"float16": np.float16, "float32": np.float32, "float64": np.float64,
        "int32": np.int32, "int64": np.int64}
+SUPPORTED_DTYPES = tuple(_NP)
 
 
 # --------------------------------------------------------------------------
@@ -61,7 +62,9 @@ class CorpusOp:
         return self._run
 
     def tol(self, dtype: str) -> float:
-        return float(self.tolerances.get(dtype, 1e-5))
+        if dtype not in self.tolerances:
+            raise KeyError(f"no {dtype} tolerance in meta.json for {self.name}")
+        return float(self.tolerances[dtype])
 
 
 class UnknownKernelError(ValueError):

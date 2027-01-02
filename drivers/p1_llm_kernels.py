@@ -53,7 +53,15 @@ def _run_local(ops, iters, seed, dtypes_override, oracle="local", not_run=None):
                 "GPUEMU_PTX_RUN to target/release/examples/ptx_run.")
     for op in ops:
         rng = np.random.default_rng(seed)
-        dtypes = dtypes_override or op.dtypes
+        requested_dtypes = dtypes_override or op.dtypes
+        missing_dtypes = [d for d in requested_dtypes if d not in op.tolerances]
+        dtypes = [d for d in requested_dtypes if d in op.tolerances]
+        if missing_dtypes and not_run is not None:
+            not_run[op.name] = ", ".join(
+                f"no {d} tolerance in meta.json" for d in missing_dtypes
+            )
+        if not dtypes:
+            continue
         run = op.run
         if runner:
             # Probe once on a throwaway case: anything that stops the kernel
@@ -96,16 +104,25 @@ def _run_local(ops, iters, seed, dtypes_override, oracle="local", not_run=None):
     return records
 
 
-def _run_daemon(ops, iters, seed, dtypes_override, corpus_dir):
+def _run_daemon(ops, iters, seed, dtypes_override, corpus_dir, not_run=None):
     """Canonical oracle: a real (isolated) gpuemu daemon generates inputs and
     validates submitted outputs. CPU-only — no GPU needed."""
     records = []
     with lib.DaemonManager(corpus_dir) as daemon:
         with daemon.client() as client:
             for op in ops:
+                requested_dtypes = dtypes_override or op.dtypes
+                missing_dtypes = [d for d in requested_dtypes if d not in op.tolerances]
+                dtypes = [d for d in requested_dtypes if d in op.tolerances]
+                if missing_dtypes and not_run is not None:
+                    not_run[op.name] = ", ".join(
+                        f"no {d} tolerance in meta.json" for d in missing_dtypes
+                    )
+                if not dtypes:
+                    continue
                 cases = client.get_test_batch(
                     op.name, count=iters, seed=seed,
-                    op_schema=op.op_schema, dtypes=dtypes_override or op.dtypes)
+                    op_schema=op.op_schema, dtypes=dtypes)
                 for i, case in enumerate(cases):
                     base = {
                         "kernel": op.name, "source": op.source,
@@ -186,6 +203,15 @@ def main() -> int:
         print(f"no corpus ops found under {args.corpus}", file=sys.stderr)
         return 2
     dtypes_override = [d for d in args.dtypes.split(",") if d] or None
+    if dtypes_override:
+        unknown = [d for d in dtypes_override if d not in lib.SUPPORTED_DTYPES]
+        if unknown:
+            supported = ", ".join(lib.SUPPORTED_DTYPES)
+            print(
+                f"unknown dtype(s): {', '.join(unknown)} (supported: {supported})",
+                file=sys.stderr,
+            )
+            return 2
 
     oracle = args.oracle
     if oracle == "auto":
@@ -197,7 +223,7 @@ def main() -> int:
 
     not_run: dict = {}
     if oracle == "daemon":
-        records = _run_daemon(ops, args.iters, args.seed, dtypes_override, Path(args.corpus))
+        records = _run_daemon(ops, args.iters, args.seed, dtypes_override, Path(args.corpus), not_run)
     else:
         records = _run_local(ops, args.iters, args.seed, dtypes_override, oracle, not_run)
 

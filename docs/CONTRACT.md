@@ -35,8 +35,7 @@ Oracles for `p1_llm_kernels.py`:
 
 `p4_artifacts.py` needs a CUDA GPU (it captures PTX/SASS and times kernels with CUDA events).
 
-Exit codes: 0 on success; 2 when a `--kernels` name matches no corpus op, or no corpus op matches (and for bad arguments, from
-argparse). A kernel that fails validation is a result, not an error.
+Exit codes: 0 on success; 2 when a `--kernels` name matches no corpus op, no corpus op matches, or `--dtypes` contains an unknown dtype name (and for bad arguments, from argparse). An op requested in a dtype missing from its `tolerances` in `meta.json` is skipped for that dtype and recorded in `summary.json` under `not_run`. A kernel that fails validation is a result, not an error.
 
 ## Environment variables
 
