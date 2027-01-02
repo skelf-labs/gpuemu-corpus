@@ -69,7 +69,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_id")
     ap.add_argument("--data-dir", default=str(Path(__file__).resolve().parents[1] / "data"))
-    ap.add_argument("--ci", action="store_true", help="show 95% confidence intervals")
+    ap.add_argument("--ci", action="store_true", help="show 95%% confidence intervals")
     args = ap.parse_args()
     path = Path(args.data_dir) / args.run_id / "results.jsonl"
     if not path.exists():

@@ -189,3 +189,19 @@ def test_p2_no_data(tmp_path):
     result = cli("p2_calibrate.py", tmp_path, ci=True)
     assert result.returncode == 2
     assert "no rows with error_stats" in result.stdout
+
+
+@pytest.mark.parametrize("script", ["p1_table.py", "p2_calibrate.py", "p3_strategy_table.py"])
+def test_analysis_cli_help_shows_single_percent(script):
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "analysis" / script), "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "95% confidence intervals" in result.stdout
+    assert "95%%" not in result.stdout
