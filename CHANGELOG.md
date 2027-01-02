@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Unit tests for the driver library's comparison, ULP and error-statistics code (#20).
 - NumPy `log_softmax` control and `log_softmax_llm_buggy`, where taking the log after softmax can yield `-inf` (#25; [#42](https://github.com/skelf-labs/gpuemu-corpus/pull/42), thanks @k48561276-a11y).
 
 ### Fixed
